@@ -1,0 +1,53 @@
+{
+  "updatedAt": "2026-11-26T20:00:00Z",
+  "products": [
+    {
+      "id": "prod-001",
+      "title": "Lámpara Escultórica Ondas",
+      "category": "Iluminación",
+      "price": 42000,
+      "shortDescription": "Pantalla orgánica difusora de luz cálida, 28 cm de alto. Incluye portalámparas E27.",
+      "fullDescription": "Diseño de líneas continuas que proyecta sombras suaves sobre la pared. Ideal para mesas de luz o rincones de lectura. Fabricada en material liviano de terminación mate.",
+      "imageDrive": "",
+      "attachments": [
+        {
+          "label": "Ficha técnica y medidas (PDF)",
+          "driveUrl": "",
+          "type": "PDF"
+        }
+      ],
+      "active": true,
+      "featured": true
+    },
+    {
+      "id": "prod-002",
+      "title": "Florero Nórdico Texturado",
+      "category": "Objetos",
+      "price": 19500,
+      "shortDescription": "Acabado piedra arena, 22 cm de alto. Apto para flores secas o ramas naturales.",
+      "fullDescription": "Pieza minimalista en tono crudo natural con textura micro-granulada al tacto. Aporta calidez en estanterías, recibidores o mesas de centro.",
+      "imageDrive": "",
+      "attachments": [],
+      "active": true,
+      "featured": false
+    },
+    {
+      "id": "prod-003",
+      "title": "Set Bandeja + Portavelas Trío",
+      "category": "Sets",
+      "price": 28000,
+      "shortDescription": "Bandeja ovalada de 30 cm + 3 portavelas geométricos en tono terracota suave.",
+      "fullDescription": "Conjunto pensado para centros de mesa o mesas ratonas. Terminación sellada fácil de limpiar.",
+      "imageDrive": "",
+      "attachments": [
+        {
+          "label": "Catálogo de colores disponibles",
+          "driveUrl": "",
+          "type": "Archivo"
+        }
+      ],
+      "active": true,
+      "featured": true
+    }
+  ]
+}

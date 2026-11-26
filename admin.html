@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin · Mini-CMS</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #dce1e7;
+      --text: #18202c;
+      --muted: #5d6878;
+      --primary: #1f6feb;
+      --danger: #c62828;
+      --success: #1b7a43;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 60px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.95rem; font-family: inherit; color: var(--text); background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button {
+      border: none; border-radius: 8px; padding: 9px 15px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: #eef1f5; color: var(--text); }
+    .status-bar { padding: 12px 16px; border-radius: 8px; font-size: 0.92rem; display: none; }
+    .status-bar.show { display: block; }
+    .status-bar.ok { background: #e7f6ed; color: #145a32; border: 1px solid #b7e4c7; }
+    .status-bar.err { background: #fdecea; color: #8e1b1b; border: 1px solid #f5c2c0; }
+    .product-list { display: flex; flex-direction: column; gap: 12px; }
+    .prod-row {
+      border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: #fafbfc;
+    }
+    .badge { font-size: 0.76rem; padding: 3px 8px; border-radius: 999px; background: #e6ecf5; color: #24344d; font-weight: 600; }
+    .badge.off { background: #fee2e2; color: #991b1b; }
+    .att-item { border: 1px dashed var(--border); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 1fr 2fr 90px auto; gap: 8px; align-items: center; }
+    @media (max-width: 720px) { .att-item { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <h1>Panel de Administración</h1>
+        <p style="color: var(--muted); font-size: 0.9rem;">Edita configuración y catálogo guardando directo en GitHub (dispara deploy en Cloudflare Pages).</p>
+      </div>
+      <div class="row-actions">
+        <a href="index.html" class="btn-ghost" style="text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: 600;">Ver tienda ↗</a>
+      </div>
+    </header>
+
+    <div id="statusBar" class="status-bar"></div>
+
+    <!-- 1. Conexión a GitHub -->
+    <section class="card">
+      <h2>1. Conexión con el Repositorio de GitHub</h2>
+      <div class="grid-3">
+        <label>
+          Usuario / Owner de GitHub
+          <input type="text" id="ghOwner" placeholder="edukaos" />
+        </label>
+        <label>
+          Nombre del Repositorio
+          <input type="text" id="ghRepo" placeholder="mini-cms-catalog-template" />
+        </label>
+        <label>
+          Rama (Branch)
+          <input type="text" id="ghBranch" value="main" />
+        </label>
+      </div>
+      <div class="grid-2">
+        <label>
+          Personal Access Token (Fine-grained, permiso Contents: Read & Write)
+          <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off" />
+        </label>
+        <div class="row-actions" style="align-items: flex-end;">
+          <button type="button" class="btn-primary" id="loadRepoBtn">Cargar datos desde GitHub</button>
+          <button type="button" class="btn-ghost" id="loadLocalBtn">Cargar JSON locales (solo lectura)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Configuración del Sitio y Plantilla -->
+    <section class="card">
+      <h2>2. Configuración del Sitio y Plantilla</h2>
+      <div class="grid-3">
+        <label>
+          Nombre del negocio / sitio
+          <input type="text" id="cfgSiteName" />
+        </label>
+        <label>
+          Plantilla visual activa
+          <select id="cfgTheme">
+            <option value="deco">Decoración (theme-deco)</option>
+            <option value="default">Catálogo General (theme-default)</option>
+          </select>
+        </label>
+        <label>
+          WhatsApp (código país + número, sin + ni espacios)
+          <input type="text" id="cfgWhatsapp" placeholder="5491112345678" />
+        </label>
+      </div>
+      <div class="grid-3">
+        <label>
+          Moneda
+          <input type="text" id="cfgCurrency" value="$" />
+        </label>
+        <label>
+          Logo en Google Drive (URL o ID)
+          <input type="text" id="cfgLogoDrive" placeholder="https://drive.google.com/file/d/..." />
+        </label>
+        <label>
+          Ubicación / Horario o IG
+          <input type="text" id="cfgInstagram" placeholder="@tienda.ejemplo" />
+        </label>
+      </div>
+      <label>
+        Texto principal / bajada de portada
+        <input type="text" id="cfgTagline" />
+      </label>
+      <div class="grid-2">
+        <label>
+          Encabezado inicial del mensaje de WhatsApp
+          <input type="text" id="cfgWaGreeting" />
+        </label>
+        <label>
+          Texto final para comentarios del cliente en WhatsApp
+          <input type="text" id="cfgWaClosing" />
+        </label>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn-success" id="saveConfigBtn">Guardar configuración en GitHub</button>
+      </div>
+    </section>
+
+    <!-- 3. Editor de Producto -->
+    <section class="card">
+      <div class="row-actions" style="justify-content: space-between;">
+        <h2 id="formHeading">3. Nuevo Producto</h2>
+        <button type="button" class="btn-ghost" id="resetFormBtn">Limpiar formulario</button>
+      </div>
+
+      <input type="hidden" id="prodId" />
+      <div class="grid-3">
+        <label>
+          Título del producto *
+          <input type="text" id="prodTitle" required />
+        </label>
+        <label>
+          Categoría *
+          <input type="text" id="prodCategory" placeholder="Iluminación, Objetos..." />
+        </label>
+        <label>
+          Precio *
+          <input type="number" id="prodPrice" min="0" step="any" />
+        </label>
+      </div>
+
+      <label>
+        Descripción corta (se incluye en el mensaje de WhatsApp y tarjeta)
+        <input type="text" id="prodShortDesc" />
+      </label>
+
+      <label>
+        Descripción completa (visible en el modal de detalle)
+        <textarea id="prodFullDesc"></textarea>
+      </label>
+
+      <label>
+        Imagen principal en Google Drive (URL compartida o File ID)
+        <input type="text" id="prodImageDrive" placeholder="https://drive.google.com/file/d/ID/view?usp=sharing" />
+      </label>
+
+      <div>
+        <div class="row-actions" style="justify-content: space-between; margin-bottom: 8px;">
+          <span style="font-size: 0.88rem; font-weight: 600; color: var(--muted);">
+            Archivos adjuntos en Google Drive (PDF, catálogos, fichas técnicas, etc.)
+          </span>
+          <button type="button" class="btn-ghost" id="addAttachmentBtn">+ Agregar archivo</button>
+        </div>
+        <div id="attachmentsList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+
+      <div class="row-actions">
+        <label style="flex-direction: row; align-items: center; gap: 8px; cursor: pointer;">
+          <input type="checkbox" id="prodActive" checked style="width: auto;" />
+          Producto visible en la tienda
+        </label>
+      </div>
+
+      <div class="row-actions">
+        <button type="button" class="btn-primary" id="saveProductToListBtn">Guardar producto en lista</button>
+        <button type="button" class="btn-success" id="publishCatalogBtn">Publicar catálogo completo en GitHub</button>
+      </div>
+    </section>
+
+    <!-- 4. Listado de Productos -->
+    <section class="card">
+      <h2>4. Productos del Catálogo</h2>
+      <div id="productsList" class="product-list"></div>
+    </section>
+  </div>
+
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

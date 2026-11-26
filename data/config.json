@@ -1,0 +1,20 @@
+{
+  "siteName": "Aura Objetos & Deco",
+  "tagline": "Piezas de diseño y objetos cálidos para transformar tus espacios.",
+  "theme": "deco",
+  "currency": "$",
+  "locale": "es-AR",
+  "whatsappNumber": "5491100000000",
+  "whatsappGreeting": "Hola! Te paso el detalle de mi pedido:",
+  "whatsappClosingPrompt": "Comentarios o aclaraciones adicionales:",
+  "logoDriveId": "",
+  "contact": {
+    "instagram": "@aura.deco",
+    "location": "Buenos Aires, Argentina",
+    "schedule": "Lunes a Sábado de 10 a 19 hs"
+  },
+  "checkout": {
+    "mode": "whatsapp",
+    "enableOnlinePayment": false
+  }
+}
