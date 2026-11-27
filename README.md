@@ -1,40 +1,57 @@
 # Mini-CMS Catálogo + Carrito WhatsApp (GitHub + Cloudflare Pages)
 
-Plantilla base estática y escalable para lanzar sitios con catálogo, archivos alojados en Google Drive, carrito persistente y envío de pedidos por WhatsApp con detalle de producto y espacio para comentarios.
+Catálogo de productos con imágenes en Google Drive, carrito persistente y envío del pedido por WhatsApp,
+más un panel Admin que guarda los cambios directo en GitHub.
+
+Funciona de dos formas:
+
+- **Sitio base** (este repo tal cual): sitio estático, sin compilación, con un diseño simple.
+- **Dentro de un tema de Astro**: el diseño lo pone el tema y el catálogo se integra como módulo.
+  Ver [`astro/INTEGRACION.md`](astro/INTEGRACION.md).
+
+## Estructura
+
+```text
+mini-catalog/          Módulo portable (sin dependencias)
+  mini-catalog.js      Catálogo, detalle, carrito, WhatsApp y Drive. Se monta solo.
+  mini-catalog.css     Estilos aislados (.mc-*) con variables --mc-* para adaptarlos a cada diseño
+  admin.js             Lógica del panel Admin
+admin/index.html       Panel Admin (se abre en /admin/)
+data/config.json       Datos del negocio, WhatsApp y textos
+data/products.json     Productos
+index.html             Sitio base
+assets/css/site.css    Diseño del sitio base
+astro/                 Componentes y guía para integrar el módulo en temas de Astro
+```
 
 ## 1. Convertir este repo en Template en GitHub
-1. Subí este proyecto a un repositorio en GitHub (ej. `mini-cms-catalog-template`).
-2. En GitHub, entrá a **Settings → General** y marcá la casilla **Template repository**.
-3. Cada vez que quieras un sitio nuevo para un cliente, hacé clic en **Use this template → Create a new repository**.
+1. En GitHub, entrá a **Settings → General** y marcá **Template repository**.
+2. Para cada cliente: **Use this template → Create a new repository**.
 
-## 2. Conectar a Cloudflare Pages
-1. En el dashboard de **Cloudflare → Workers & Pages → Create → Pages → Connect to Git**.
-2. Seleccioná el nuevo repositorio creado desde la plantilla.
-3. Dejá el **Build command** vacío (sitio estático directo) y el **Build output directory** en `/` (o vacío/raíz).
-4. Guardá y desplegá. Cada cambio en `main` se publicará automáticamente.
+## 2. Publicar en Cloudflare Pages
+1. **Cloudflare → Workers & Pages → Create → Pages → Connect to Git** y elegí el repo.
+2. Sitio base: **Build command** vacío y **Build output directory** `/`.
+   Tema Astro: preset **Astro**, build `npm run build`, salida `dist`.
+3. Cada cambio en `main` (incluidos los del panel Admin) se publica solo.
 
 ## 3. Imágenes y archivos en Google Drive
-1. En el Google Drive del cliente, compartí las imágenes y archivos (PDF, catálogos, etc.) con permiso **Cualquier persona con el enlace (Lector)**.
-2. Pegá el enlace completo o el ID del archivo en `admin.html` o directamente en `data/products.json`.
-3. `drive-helper.js` convierte automáticamente las imágenes para mostrarlas y los archivos adjuntos para descarga directa.
+1. Compartí cada archivo como **Cualquier persona con el enlace (Lector)**.
+2. Pegá el enlace o el ID en el panel Admin. El módulo lo convierte en imagen o en descarga directa.
 
-## 4. Escalabilidad futura
-- **Más plantillas:** ver la sección 5.
-- **Pagos online o base de datos:** extendé `assets/js/payment-adapter.js` para sumar pasarelas o conectar un worker / base de datos cuando el cliente lo requiera.
+## 4. Usar el módulo en cualquier página
+```html
+<link rel="stylesheet" href="/mini-catalog/mini-catalog.css" />
+<script src="/mini-catalog/mini-catalog.js" data-data-url="/data/" defer></script>
 
-## 5. Plantillas visuales (temas)
-Hay **14 temas** registrados en `data/themes.json`, que es la única lista de temas: la tienda y el panel Admin leen todo de ahí.
+<button data-mc-cart-button></button>                     <!-- botón del carrito -->
+<div data-mc-catalog></div>                               <!-- catálogo completo -->
+<div data-mc-catalog data-mc-featured-only data-mc-limit="3" data-mc-toolbar="false"></div>  <!-- destacados -->
+<span data-mc-text="siteName"></span>                     <!-- textos de config.json -->
+```
 
-| Rubro | Temas |
-|---|---|
-| Decoración profesional | Deco Cálido, Estudio, Nórdico, Orgánico, Lujo, Editorial, Noir |
-| Tienda | Catálogo General, Minimal, Boutique, Pastel, Tech, Nórdico, Orgánico, Editorial, Lujo, Noir |
-| Inmobiliaria | Inmobiliaria Clásica, Inmobiliaria Moderna, Estudio, Lujo, Noir |
+## 5. Textos por rubro
+Botones y mensajes se cambian desde `labels` en `data/config.json` (por ejemplo "Consultar" en vez de
+"Agregar" para inmobiliarias). La lista completa está en `DEFAULT_LABELS` en `mini-catalog/mini-catalog.js`.
 
-- **Elegir tema:** en `admin.html` → sección 2, tocá una tarjeta y guardá la configuración. Se guarda como `"theme"` en `data/config.json`.
-- **Vista previa sin publicar:** abrí `index.html?theme=<id>` (por ejemplo `?theme=inmo-moderna`). El botón "Vista previa ↗" de cada tarjeta hace eso.
-- **Cómo carga:** `store.js` inyecta solo el CSS y las Google Fonts del tema activo, así el sitio no descarga los 14.
-
-### Agregar un tema nuevo
-1. Creá `assets/css/themes/<id>.css` con un bloque `body[data-theme="<id>"] { ... }`. Las variables disponibles (colores, radios, tipografías, `--card-aspect`, `--hero-align`, `--grid-min`, `--price-color`, etc.) están al principio de `assets/css/core.css`. Abajo podés sumar reglas propias del tema.
-2. Agregá una entrada en `data/themes.json` con `id`, `name`, `description`, `rubros`, `css`, `googleFonts` (el parámetro `family=...` de Google Fonts, o `null`) y `preview` (colores y fuentes para la tarjeta del Admin).
+## 6. Escalabilidad futura
+- **Pagos online:** `processCheckout` en `mini-catalog.js` es el punto para sumar Mercado Pago u otras pasarelas.

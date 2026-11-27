@@ -4,17 +4,26 @@
 (() => {
   const SESSION_KEY = "minicms_gh_session_v1";
 
+  function metaContent(name, fallback) {
+    const el = document.querySelector(`meta[name="${name}"]`);
+    return (el && el.content) || fallback;
+  }
+
+  // URL pública desde donde se leen los JSON (para el modo solo lectura).
+  const DATA_URL = metaContent("mc-data-url", "/data/").replace(/\/?$/, "/");
+  const DEFAULT_REPO_DATA_PATH = metaContent("mc-repo-data-path", "data/");
+
   const state = {
     config: {},
     products: [],
-    themes: [],
-    rubros: {},
-    themeFilter: "todos",
-    shas: {
-      "data/config.json": "",
-      "data/products.json": ""
-    }
+    shas: {}
   };
+
+  function repoPath(file) {
+    const input = document.getElementById("ghDataPath");
+    const base = ((input && input.value.trim()) || DEFAULT_REPO_DATA_PATH).replace(/^\/+/, "").replace(/\/?$/, "/");
+    return `${base}${file}`;
+  }
 
   function showStatus(message, type = "ok") {
     const bar = document.getElementById("statusBar");
@@ -29,9 +38,10 @@
     const repo = document.getElementById("ghRepo").value.trim();
     const branch = document.getElementById("ghBranch").value.trim() || "main";
     const token = document.getElementById("ghToken").value.trim();
+    const dataPath = document.getElementById("ghDataPath").value.trim();
 
     if (owner || repo || branch) {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ owner, repo, branch }));
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ owner, repo, branch, dataPath }));
     }
 
     return { owner, repo, branch, token };
@@ -45,6 +55,7 @@
       if (meta.owner) document.getElementById("ghOwner").value = meta.owner;
       if (meta.repo) document.getElementById("ghRepo").value = meta.repo;
       if (meta.branch) document.getElementById("ghBranch").value = meta.branch;
+      if (meta.dataPath) document.getElementById("ghDataPath").value = meta.dataPath;
     } catch {
       // Ignorar errores de storage
     }
@@ -132,7 +143,6 @@
 
   function populateConfigForm(cfg) {
     document.getElementById("cfgSiteName").value = cfg.siteName || "";
-    selectTheme(cfg.theme || "default");
     document.getElementById("cfgWhatsapp").value = cfg.whatsappNumber || "";
     document.getElementById("cfgCurrency").value = cfg.currency || "$";
     document.getElementById("cfgLogoDrive").value = cfg.logoDriveId || "";
@@ -147,7 +157,6 @@
     return {
       ...prev,
       siteName: document.getElementById("cfgSiteName").value.trim(),
-      theme: document.getElementById("cfgTheme").value,
       whatsappNumber: document.getElementById("cfgWhatsapp").value.trim(),
       currency: document.getElementById("cfgCurrency").value.trim() || "$",
       logoDriveId: document.getElementById("cfgLogoDrive").value.trim(),
@@ -159,120 +168,6 @@
         instagram: document.getElementById("cfgInstagram").value.trim()
       }
     };
-  }
-
-  async function loadThemes() {
-    try {
-      const res = await fetch(`data/themes.json?v=${Date.now()}`);
-      const data = await res.json();
-      state.themes = Array.isArray(data.themes) ? data.themes : [];
-      state.rubros = data.rubros || {};
-    } catch {
-      state.themes = [];
-    }
-
-    // Una sola hoja de Google Fonts con todas las tipografías, para las vistas previas.
-    const families = state.themes
-      .map((t) => t.googleFonts)
-      .filter(Boolean)
-      .join("&");
-    if (families) {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = `https://fonts.googleapis.com/css2?${families}&display=swap`;
-      document.head.appendChild(link);
-    }
-
-    renderThemeFilters();
-    renderThemeGallery();
-  }
-
-  function renderThemeFilters() {
-    const el = document.getElementById("themeFilters");
-    if (!el) return;
-    const options = [["todos", "Todos"], ...Object.entries(state.rubros)];
-    el.innerHTML = options
-      .map(
-        ([id, label]) =>
-          `<button type="button" class="theme-filter ${state.themeFilter === id ? "active" : ""}" data-filter="${escapeAttr(id)}">${escapeHtml(label)}</button>`
-      )
-      .join("");
-    el.querySelectorAll("[data-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.themeFilter = btn.dataset.filter;
-        renderThemeFilters();
-        renderThemeGallery();
-      });
-    });
-  }
-
-  function fontStack(name, fallback) {
-    return name && name !== "system-ui" ? `'${name}', ${fallback}` : `system-ui, ${fallback}`;
-  }
-
-  function renderThemeGallery() {
-    const gallery = document.getElementById("themeGallery");
-    if (!gallery) return;
-
-    if (!state.themes.length) {
-      gallery.innerHTML = `<p style="color: var(--muted);">No se pudo cargar data/themes.json.</p>`;
-      return;
-    }
-
-    const selected = document.getElementById("cfgTheme").value;
-    const visible = state.themes.filter(
-      (t) => state.themeFilter === "todos" || (t.rubros || []).includes(state.themeFilter)
-    );
-
-    gallery.innerHTML = visible
-      .map((t) => {
-        const p = t.preview || {};
-        const isSel = t.id === selected;
-        const tags = (t.rubros || [])
-          .map((r) => `<span class="badge">${escapeHtml(state.rubros[r] || r)}</span>`)
-          .join("");
-        return `
-          <article class="theme-card ${isSel ? "selected" : ""}">
-            <button type="button" class="theme-mock" data-select-theme="${escapeAttr(t.id)}"
-              style="background:${escapeAttr(p.bg)}; color:${escapeAttr(p.text)}; font-family:${escapeAttr(fontStack(p.bodyFont, "sans-serif"))};"
-              aria-label="Elegir tema ${escapeAttr(t.name)}">
-              <div class="theme-mock-card" style="background:${escapeAttr(p.surface)}; border-radius:${escapeAttr(p.radius)}; border:1px solid ${escapeAttr(p.text)}1a;">
-                <span class="theme-mock-title" style="font-family:${escapeAttr(fontStack(p.headingFont, "serif"))};">Aa ${escapeHtml(t.name)}</span>
-                <span class="theme-mock-text">Producto destacado del catálogo</span>
-                <div class="theme-mock-row">
-                  <strong style="font-size:0.85rem;">$ 42.000</strong>
-                  <span class="theme-mock-btn" style="background:${escapeAttr(p.accent)}; color:${escapeAttr(p.accentText)}; border-radius:${escapeAttr(p.radius)};">Agregar</span>
-                </div>
-              </div>
-            </button>
-            <div class="theme-info">
-              <strong>${escapeHtml(t.name)}${isSel ? " ✓" : ""}</strong>
-              <p>${escapeHtml(t.description || "")}</p>
-              <div class="theme-tags">${tags}</div>
-              <div class="theme-actions">
-                <button type="button" class="${isSel ? "btn-ghost" : "btn-primary"}" data-select-theme="${escapeAttr(t.id)}">${isSel ? "Seleccionado" : "Usar este"}</button>
-                <a href="index.html?theme=${encodeURIComponent(t.id)}" target="_blank" rel="noopener">Vista previa ↗</a>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    gallery.querySelectorAll("[data-select-theme]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectTheme(btn.dataset.selectTheme);
-        showStatus("Plantilla seleccionada. Pulsá 'Guardar configuración en GitHub' para publicarla.", "ok");
-      });
-    });
-  }
-
-  function selectTheme(id) {
-    document.getElementById("cfgTheme").value = id;
-    const theme = state.themes.find((t) => t.id === id);
-    const nameEl = document.getElementById("themeCurrentName");
-    if (nameEl) nameEl.textContent = theme ? theme.name : `${id} (no encontrado en themes.json)`;
-    renderThemeGallery();
   }
 
   function addAttachmentRow(att = { label: "", driveUrl: "", type: "PDF" }) {
@@ -427,8 +322,8 @@
   async function loadLocalFallback() {
     try {
       const [cfgRes, prodRes] = await Promise.all([
-        fetch(`data/config.json?v=${Date.now()}`),
-        fetch(`data/products.json?v=${Date.now()}`)
+        fetch(`${DATA_URL}config.json?v=${Date.now()}`),
+        fetch(`${DATA_URL}products.json?v=${Date.now()}`)
       ]);
       state.config = await cfgRes.json();
       const prodData = await prodRes.json();
@@ -450,8 +345,8 @@
     try {
       showStatus("Cargando configuración y catálogo desde GitHub...", "ok");
       const [cfg, prodData] = await Promise.all([
-        fetchGithubFile("data/config.json", creds),
-        fetchGithubFile("data/products.json", creds)
+        fetchGithubFile(repoPath("config.json"), creds),
+        fetchGithubFile(repoPath("products.json"), creds)
       ]);
       state.config = cfg || {};
       state.products = Array.isArray(prodData.products) ? prodData.products : [];
@@ -486,7 +381,7 @@
       try {
         const creds = getGhCreds();
         state.config = readConfigForm();
-        await putGithubFile("data/config.json", state.config, "chore(admin): update site configuration", creds);
+        await putGithubFile(repoPath("config.json"), state.config, "chore(admin): update site configuration", creds);
         showStatus("Configuración guardada en GitHub. Cloudflare Pages actualizará el sitio en segundos.", "ok");
       } catch (err) {
         showStatus(err.message, "err");
@@ -500,7 +395,7 @@
           updatedAt: new Date().toISOString(),
           products: state.products
         };
-        await putGithubFile("data/products.json", payload, "chore(admin): update products catalog", creds);
+        await putGithubFile(repoPath("products.json"), payload, "chore(admin): update products catalog", creds);
         showStatus("Catálogo publicado en GitHub. Cloudflare Pages actualizará el sitio en segundos.", "ok");
       } catch (err) {
         showStatus(err.message, "err");
@@ -508,10 +403,10 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", async () => {
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("ghDataPath").placeholder = DEFAULT_REPO_DATA_PATH;
     restoreSessionMeta();
     bindEvents();
-    await loadThemes();
     loadLocalFallback();
   });
 })();

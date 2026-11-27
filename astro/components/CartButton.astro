@@ -1,0 +1,14 @@
+---
+/**
+ * Botón que abre el carrito. Ponelo en el menú/encabezado del tema.
+ * Sin contenido: muestra "Carrito" + contador con el estilo del módulo.
+ * Con contenido propio: usá las clases del tema e incluí <span data-mc-cart-count>0</span>
+ * donde quieras el contador. Ej:
+ *   <CartButton class="btn btn-primary">Pedido <span data-mc-cart-count>0</span></CartButton>
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+<button type="button" data-mc-cart-button class={className}><slot /></button>

@@ -1,0 +1,308 @@
+/*
+ * Mini-Catálogo: estilos aislados con prefijo .mc-
+ * Hereda tipografía y color de texto del sitio que lo contiene.
+ * Para adaptarlo a un tema, redefiní estas variables en el CSS del tema, por ejemplo:
+ *   :root { --mc-accent: #0f766e; --mc-radius: 16px; }
+ * Los valores de abajo tienen especificidad 0 (:where), así que cualquier :root del tema gana.
+ */
+:where(:root) {
+  --mc-accent: #1f2937;
+  --mc-accent-text: #ffffff;
+  --mc-surface: var(--mc-surface-auto, #ffffff); /* fondo de modal y carrito (se detecta del sitio) */
+  --mc-card-bg: color-mix(in srgb, currentColor 3%, transparent);
+  --mc-border: color-mix(in srgb, currentColor 14%, transparent);
+  --mc-muted: color-mix(in srgb, currentColor 62%, transparent);
+  --mc-subtle: color-mix(in srgb, currentColor 6%, transparent);
+  --mc-price-color: inherit;
+  --mc-radius: 12px;
+  --mc-btn-radius: 8px;
+  --mc-pill-radius: 999px;
+  --mc-card-aspect: 4 / 3;
+  --mc-grid-min: 260px;
+  --mc-gap: 24px;
+  --mc-font-heading: inherit;
+  --mc-font-body: inherit;     /* si el tema pone la fuente en un contenedor y no en <body> */
+  --mc-text: inherit;          /* idem para el color de texto de modal y carrito */
+  --mc-shadow: none;
+  --mc-overlay: rgba(10, 12, 16, 0.55);
+  --mc-whatsapp: #1fa855;
+  --mc-whatsapp-hover: #188c46;
+  --mc-z: 1000;
+}
+
+.mc-catalog,
+.mc-overlay {
+  box-sizing: border-box;
+  font-family: var(--mc-font-body);
+}
+.mc-overlay {
+  color: var(--mc-text);
+  line-height: 1.5;
+}
+.mc-catalog *,
+.mc-overlay *,
+.mc-catalog *::before,
+.mc-overlay *::before,
+.mc-catalog *::after,
+.mc-overlay *::after {
+  box-sizing: inherit;
+}
+
+/* -------- Botones */
+.mc-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  border-radius: var(--mc-btn-radius);
+  padding: 9px 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.mc-btn:hover { opacity: 0.9; }
+.mc-btn:focus-visible,
+.mc-pill:focus-visible,
+.mc-qty button:focus-visible,
+.mc-modal-close:focus-visible { outline: 2px solid var(--mc-accent); outline-offset: 2px; }
+.mc-btn-primary { background: var(--mc-accent); color: var(--mc-accent-text); }
+.mc-btn-outline { background: transparent; color: inherit; border-color: var(--mc-border); }
+.mc-btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+.mc-btn-whatsapp { background: var(--mc-whatsapp); color: #fff; width: 100%; padding: 13px 18px; font-size: 1rem; }
+.mc-btn-whatsapp:hover { background: var(--mc-whatsapp-hover); opacity: 1; }
+
+.mc-cart-button {
+  font: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--mc-accent);
+  color: var(--mc-accent-text);
+  border: none;
+  border-radius: var(--mc-btn-radius);
+  padding: 9px 15px;
+  cursor: pointer;
+}
+.mc-cart-count {
+  background: color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 0.85em;
+  min-width: 1.6em;
+  text-align: center;
+}
+
+/* -------- Toolbar */
+.mc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.mc-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.mc-pill {
+  font: inherit;
+  font-size: 0.9rem;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-pill-radius);
+  padding: 7px 16px;
+  cursor: pointer;
+}
+.mc-pill:hover { background: var(--mc-subtle); }
+.mc-pill.mc-active { background: var(--mc-accent); color: var(--mc-accent-text); border-color: var(--mc-accent); }
+.mc-search {
+  font: inherit;
+  font-size: 0.95rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-btn-radius);
+  padding: 9px 14px;
+  min-width: min(260px, 100%);
+}
+.mc-search::placeholder { color: var(--mc-muted); }
+
+/* -------- Grilla y tarjetas */
+.mc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--mc-grid-min), 100%), 1fr));
+  gap: var(--mc-gap);
+}
+.mc-empty,
+.mc-error { grid-column: 1 / -1; text-align: center; padding: 40px 0; color: var(--mc-muted); }
+.mc-error { color: #c62828; }
+
+.mc-card {
+  background: var(--mc-card-bg);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius);
+  box-shadow: var(--mc-shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease;
+}
+.mc-card:hover { transform: translateY(-3px); }
+.mc-card-media {
+  position: relative;
+  aspect-ratio: var(--mc-card-aspect);
+  background: var(--mc-subtle);
+  overflow: hidden;
+  cursor: pointer;
+}
+.mc-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+.mc-card:hover .mc-card-media img { transform: scale(1.03); }
+.mc-badge-featured,
+.mc-badge-file {
+  position: absolute;
+  left: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--mc-btn-radius);
+}
+.mc-badge-featured { top: 10px; background: var(--mc-accent); color: var(--mc-accent-text); }
+.mc-badge-file { bottom: 10px; background: rgba(20, 20, 20, 0.78); color: #fff; }
+
+.mc-card-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+.mc-cat { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mc-muted); margin-bottom: 4px; }
+.mc-card-title {
+  font-family: var(--mc-font-heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 8px;
+  cursor: pointer;
+}
+.mc-card-desc { color: var(--mc-muted); font-size: 0.9rem; margin: 0 0 16px; flex: 1; }
+.mc-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mc-border);
+}
+.mc-price { font-size: 1.2rem; font-weight: 700; white-space: nowrap; color: var(--mc-price-color); }
+.mc-card-actions { display: flex; gap: 8px; }
+
+/* -------- Overlays */
+.mc-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--mc-overlay);
+  display: none;
+  z-index: var(--mc-z);
+}
+.mc-overlay.mc-open { display: flex; }
+
+.mc-modal-backdrop { align-items: center; justify-content: center; padding: 20px; }
+.mc-modal {
+  background: var(--mc-surface);
+  border-radius: var(--mc-radius);
+  max-width: 780px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+}
+.mc-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--mc-border);
+  background: var(--mc-surface);
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+  z-index: 2;
+}
+.mc-modal-media { background: var(--mc-subtle); min-height: 280px; }
+.mc-modal-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mc-modal-body { padding: 26px; display: flex; flex-direction: column; gap: 14px; }
+.mc-modal-title { font-family: var(--mc-font-heading); font-size: 1.5rem; line-height: 1.2; margin: 0; }
+.mc-modal-desc { color: var(--mc-muted); margin: 0; }
+.mc-attachments { background: var(--mc-subtle); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.mc-attachments[hidden] { display: none; }
+.mc-attachment {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--mc-border);
+  background: var(--mc-surface);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.mc-drawer-backdrop { justify-content: flex-end; }
+.mc-drawer {
+  background: var(--mc-surface);
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.15);
+}
+.mc-drawer-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--mc-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mc-drawer-header h2 { font-family: var(--mc-font-heading); font-size: 1.3rem; margin: 0; }
+.mc-drawer-items { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.mc-notice { background: var(--mc-subtle); border: 1px solid var(--mc-border); border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; color: var(--mc-muted); margin: 0; }
+.mc-cart-item { border: 1px solid var(--mc-border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.mc-cart-item-top { display: flex; justify-content: space-between; gap: 10px; }
+.mc-cart-item-controls { display: flex; align-items: center; justify-content: space-between; }
+.mc-muted { color: var(--mc-muted); font-size: 0.85rem; }
+.mc-qty { display: inline-flex; align-items: center; border: 1px solid var(--mc-border); border-radius: 6px; overflow: hidden; }
+.mc-qty button { font: inherit; font-weight: 700; color: inherit; background: var(--mc-subtle); border: none; width: 30px; height: 30px; cursor: pointer; }
+.mc-qty span { padding: 0 12px; font-weight: 600; }
+.mc-drawer-footer { padding: 18px 20px; border-top: 1px solid var(--mc-border); background: var(--mc-subtle); display: flex; flex-direction: column; gap: 12px; }
+.mc-total-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; }
+.mc-comment { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--mc-muted); }
+.mc-comment textarea {
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+@media (max-width: 720px) {
+  .mc-modal { grid-template-columns: 1fr; }
+  .mc-modal-media { min-height: 220px; aspect-ratio: 4 / 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-card,
+  .mc-card-media img { transition: none; }
+  .mc-card:hover,
+  .mc-card:hover .mc-card-media img { transform: none; }
+}

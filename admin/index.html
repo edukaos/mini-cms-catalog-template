@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel Admin · Mini-CMS</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <!-- URL pública de los datos y carpeta de los datos dentro del repo.
+       Sitio base: "/data/" y "data/". Tema Astro: "/data/" y "public/data/". -->
+  <meta name="mc-data-url" content="/data/" />
+  <meta name="mc-repo-data-path" content="data/" />
   <style>
     :root {
       --bg: #f4f6f8;
@@ -65,33 +70,6 @@
     .att-item { border: 1px dashed var(--border); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 1fr 2fr 90px auto; gap: 8px; align-items: center; }
     @media (max-width: 720px) { .att-item { grid-template-columns: 1fr; } }
 
-    /* Galería de temas */
-    .theme-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .theme-head h3 { font-size: 1rem; }
-    .theme-filters { display: flex; flex-wrap: wrap; gap: 6px; }
-    .theme-filter { background: #eef1f5; color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; }
-    .theme-filter.active { background: var(--text); color: #fff; }
-    .theme-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-    .theme-card {
-      border: 2px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff;
-      display: flex; flex-direction: column; transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .theme-card:hover { border-color: #b9c3d0; }
-    .theme-card.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.18); }
-    .theme-mock { padding: 14px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; min-height: 132px; border: none; text-align: left; width: 100%; border-radius: 0; }
-    .theme-mock-card { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
-    .theme-mock-title { font-size: 1.15rem; line-height: 1.15; }
-    .theme-mock-text { font-size: 0.75rem; opacity: 0.75; }
-    .theme-mock-row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
-    .theme-mock-btn { font-size: 0.7rem; font-weight: 600; padding: 4px 10px; }
-    .theme-info { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); flex: 1; }
-    .theme-info strong { font-size: 0.95rem; }
-    .theme-info p { font-size: 0.8rem; color: var(--muted); flex: 1; }
-    .theme-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-    .theme-actions { display: flex; gap: 6px; margin-top: 4px; }
-    .theme-actions button, .theme-actions a { font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
-    .theme-actions a { background: #eef1f5; color: var(--text); text-decoration: none; font-weight: 600; }
-    .theme-current { font-size: 0.85rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -102,7 +80,7 @@
         <p style="color: var(--muted); font-size: 0.9rem;">Edita configuración y catálogo guardando directo en GitHub (dispara deploy en Cloudflare Pages).</p>
       </div>
       <div class="row-actions">
-        <a href="index.html" class="btn-ghost" style="text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: 600;">Ver tienda ↗</a>
+        <a href="/" class="btn-ghost" style="text-decoration: none; padding: 9px 14px; border-radius: 8px; font-weight: 600;">Ver tienda ↗</a>
       </div>
     </header>
 
@@ -124,6 +102,10 @@
           Rama (Branch)
           <input type="text" id="ghBranch" value="main" />
         </label>
+        <label>
+          Carpeta de datos en el repo
+          <input type="text" id="ghDataPath" placeholder="data/" />
+        </label>
       </div>
       <div class="grid-2">
         <label>
@@ -137,9 +119,9 @@
       </div>
     </section>
 
-    <!-- 2. Configuración del Sitio y Plantilla -->
+    <!-- 2. Configuración del Sitio -->
     <section class="card">
-      <h2>2. Configuración del Sitio y Plantilla</h2>
+      <h2>2. Configuración del Sitio</h2>
       <div class="grid-3">
         <label>
           Nombre del negocio / sitio
@@ -164,16 +146,6 @@
           <input type="text" id="cfgInstagram" placeholder="@tienda.ejemplo" />
         </label>
       </div>
-      <div class="theme-head">
-        <div>
-          <h3>Plantilla visual</h3>
-          <p class="theme-current">Seleccionada: <strong id="themeCurrentName">—</strong></p>
-        </div>
-        <div class="theme-filters" id="themeFilters"></div>
-      </div>
-      <input type="hidden" id="cfgTheme" />
-      <div class="theme-gallery" id="themeGallery" aria-label="Plantillas disponibles"></div>
-
       <label>
         Texto principal / bajada de portada
         <input type="text" id="cfgTagline" />
@@ -265,6 +237,6 @@
     </section>
   </div>
 
-  <script src="assets/js/admin.js"></script>
+  <script src="/mini-catalog/admin.js"></script>
 </body>
 </html>

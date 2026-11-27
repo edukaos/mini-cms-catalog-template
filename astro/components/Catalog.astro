@@ -1,0 +1,27 @@
+---
+/**
+ * Grilla de productos con filtros, buscador y detalle.
+ * Ejemplos:
+ *   <Catalog />
+ *   <Catalog featuredOnly limit={3} toolbar={false} />   (sección "Destacados" en la home)
+ *   <Catalog category="Iluminación" />
+ */
+interface Props {
+  category?: string;
+  featuredOnly?: boolean;
+  limit?: number;
+  toolbar?: boolean;
+  class?: string;
+}
+const { category, featuredOnly = false, limit, toolbar = true, class: className } = Astro.props;
+---
+<div
+  data-mc-catalog
+  data-mc-category={category}
+  data-mc-featured-only={featuredOnly ? "" : undefined}
+  data-mc-limit={limit}
+  data-mc-toolbar={toolbar ? undefined : "false"}
+  class={className}
+>
+  <noscript>Para ver el catálogo necesitás habilitar JavaScript.</noscript>
+</div>

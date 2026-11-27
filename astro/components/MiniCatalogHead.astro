@@ -1,0 +1,13 @@
+---
+/**
+ * Va dentro del <head> del layout principal del tema.
+ * Carga los estilos y el script del catálogo (copiados en public/mini-catalog/).
+ */
+interface Props {
+  /** URL pública de la carpeta con config.json y products.json */
+  dataUrl?: string;
+}
+const { dataUrl = "/data/" } = Astro.props;
+---
+<link rel="stylesheet" href="/mini-catalog/mini-catalog.css" />
+<script is:inline src="/mini-catalog/mini-catalog.js" data-data-url={dataUrl} defer></script>
