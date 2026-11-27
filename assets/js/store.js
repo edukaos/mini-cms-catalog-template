@@ -18,11 +18,76 @@
     return response.json();
   }
 
-  function applyThemeAndBranding(config) {
-    const allowedThemes = ["default", "deco"];
-    const theme = allowedThemes.includes(config.theme) ? config.theme : "default";
-    document.body.setAttribute("data-theme", theme);
+  async function loadThemeRegistry() {
+    try {
+      const data = await loadJson("data/themes.json");
+      return data && Array.isArray(data.themes) ? data : { themes: [] };
+    } catch {
+      return { themes: [] };
+    }
+  }
 
+  function injectStylesheet(href, id) {
+    return new Promise((resolve) => {
+      const prev = document.getElementById(id);
+      if (prev) prev.remove();
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      link.id = id;
+      link.onload = () => resolve(true);
+      link.onerror = () => resolve(false);
+      document.head.appendChild(link);
+    });
+  }
+
+  /**
+   * Elige el tema: ?theme= en la URL (vista previa) > config.theme > defaultTheme > el primero.
+   * Inyecta solo el CSS y las fuentes de ese tema.
+   */
+  async function applyTheme(registry, config) {
+    const themes = registry.themes || [];
+    const params = new URLSearchParams(window.location.search);
+    const previewId = params.get("theme");
+    const findTheme = (id) => themes.find((t) => t.id === id);
+
+    const theme =
+      (previewId && findTheme(previewId)) ||
+      findTheme(config.theme) ||
+      findTheme(registry.defaultTheme) ||
+      themes[0];
+
+    if (!theme) return;
+
+    document.body.setAttribute("data-theme", theme.id);
+
+    const loads = [injectStylesheet(theme.css, "theme-css")];
+    if (theme.googleFonts) {
+      loads.push(
+        injectStylesheet(`https://fonts.googleapis.com/css2?${theme.googleFonts}&display=swap`, "theme-fonts")
+      );
+    }
+    // No bloquear más de 2,5 s por una fuente lenta.
+    await Promise.race([Promise.all(loads), new Promise((r) => setTimeout(r, 2500))]);
+
+    if (previewId && findTheme(previewId) && previewId !== config.theme) {
+      showPreviewBanner(theme);
+    }
+  }
+
+  function showPreviewBanner(theme) {
+    const banner = document.createElement("div");
+    banner.className = "theme-preview-banner";
+    banner.setAttribute("role", "status");
+    banner.innerHTML = `<span>Vista previa del tema: <strong>${escapeHtml(theme.name)}</strong></span><a href="${escapeAttr(window.location.pathname)}">Ver tema actual</a>`;
+    document.body.appendChild(banner);
+  }
+
+  function revealPage() {
+    document.body.classList.remove("theme-pending");
+  }
+
+  function applyBranding(config) {
     document.title = config.siteName || "Catálogo";
 
     const brandTitle = document.getElementById("brandTitle");
@@ -285,15 +350,18 @@
     }
 
     try {
-      const [configData, productsData] = await Promise.all([
+      const [configData, productsData, themeRegistry] = await Promise.all([
         loadJson("data/config.json"),
-        loadJson("data/products.json")
+        loadJson("data/products.json"),
+        loadThemeRegistry()
       ]);
 
       state.config = configData || {};
       state.products = Array.isArray(productsData.products) ? productsData.products : [];
 
-      applyThemeAndBranding(state.config);
+      await applyTheme(themeRegistry, state.config);
+      applyBranding(state.config);
+      revealPage();
       renderCategories();
       renderProducts();
 
@@ -302,6 +370,7 @@
         window.CartManager.syncWithCatalog(state.products);
       }
     } catch (err) {
+      revealPage();
       const grid = document.getElementById("productGrid");
       if (grid) {
         grid.innerHTML = `<p style="color: #b91c1c; grid-column: 1 / -1;">Error cargando el catálogo: ${escapeHtml(err.message)}</p>`;

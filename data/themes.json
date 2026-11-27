@@ -1,0 +1,298 @@
+{
+  "defaultTheme": "default",
+  "rubros": {
+    "deco": "Decoración profesional",
+    "tienda": "Tienda",
+    "inmobiliaria": "Inmobiliaria"
+  },
+  "themes": [
+    {
+      "id": "default",
+      "name": "Catálogo General",
+      "description": "Limpio y neutro, azul. Sirve para cualquier rubro.",
+      "rubros": [
+        "tienda"
+      ],
+      "css": "assets/css/themes/default.css",
+      "googleFonts": null,
+      "preview": {
+        "bg": "#f5f7fa",
+        "surface": "#ffffff",
+        "text": "#111827",
+        "accent": "#1d4ed8",
+        "accentText": "#ffffff",
+        "headingFont": "system-ui",
+        "bodyFont": "system-ui",
+        "radius": "12px"
+      }
+    },
+    {
+      "id": "deco",
+      "name": "Deco Cálido",
+      "description": "Tonos arena y terracota, serif elegante. Objetos y decoración.",
+      "rubros": [
+        "deco"
+      ],
+      "css": "assets/css/themes/deco.css",
+      "googleFonts": "family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600",
+      "preview": {
+        "bg": "#f7f4ef",
+        "surface": "#fdfbf8",
+        "text": "#2c2621",
+        "accent": "#8c5a3c",
+        "accentText": "#fdfbf8",
+        "headingFont": "Cormorant Garamond",
+        "bodyFont": "Plus Jakarta Sans",
+        "radius": "16px"
+      }
+    },
+    {
+      "id": "estudio",
+      "name": "Estudio",
+      "description": "Sobrio y arquitectónico, gris cálido y mucho aire. Interiorismo profesional.",
+      "rubros": [
+        "deco",
+        "inmobiliaria"
+      ],
+      "css": "assets/css/themes/estudio.css",
+      "googleFonts": "family=Manrope:wght@400;500;600;700",
+      "preview": {
+        "bg": "#f3f2ef",
+        "surface": "#ffffff",
+        "text": "#1c1c1a",
+        "accent": "#2f2d2a",
+        "accentText": "#ffffff",
+        "headingFont": "Manrope",
+        "bodyFont": "Manrope",
+        "radius": "2px"
+      }
+    },
+    {
+      "id": "nordico",
+      "name": "Nórdico",
+      "description": "Escandinavo luminoso, maderas claras y azul grisáceo.",
+      "rubros": [
+        "deco",
+        "tienda"
+      ],
+      "css": "assets/css/themes/nordico.css",
+      "googleFonts": "family=Outfit:wght@400;500;600&family=Nunito+Sans:wght@400;600;700",
+      "preview": {
+        "bg": "#f6f3ee",
+        "surface": "#fffdf9",
+        "text": "#2b2f33",
+        "accent": "#4f7280",
+        "accentText": "#ffffff",
+        "headingFont": "Outfit",
+        "bodyFont": "Nunito Sans",
+        "radius": "18px"
+      }
+    },
+    {
+      "id": "organico",
+      "name": "Orgánico",
+      "description": "Natural, salvia y lino, serif suave. Deco artesanal, plantas, bienestar.",
+      "rubros": [
+        "deco",
+        "tienda"
+      ],
+      "css": "assets/css/themes/organico.css",
+      "googleFonts": "family=Fraunces:ital,wght@0,400;0,500;1,500&family=Karla:wght@400;500;700",
+      "preview": {
+        "bg": "#eeebe1",
+        "surface": "#f8f6ef",
+        "text": "#2f3a2c",
+        "accent": "#56704a",
+        "accentText": "#f8f6ef",
+        "headingFont": "Fraunces",
+        "bodyFont": "Karla",
+        "radius": "28px"
+      }
+    },
+    {
+      "id": "lujo",
+      "name": "Lujo",
+      "description": "Negro profundo con dorado y mayúsculas espaciadas. Piezas premium.",
+      "rubros": [
+        "deco",
+        "tienda",
+        "inmobiliaria"
+      ],
+      "css": "assets/css/themes/lujo.css",
+      "googleFonts": "family=Cinzel:wght@500;600&family=Montserrat:wght@400;500;600",
+      "preview": {
+        "bg": "#0d0c0a",
+        "surface": "#15130f",
+        "text": "#f3ede0",
+        "accent": "#c9a45c",
+        "accentText": "#0d0c0a",
+        "headingFont": "Cinzel",
+        "bodyFont": "Montserrat",
+        "radius": "0px"
+      }
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal",
+      "description": "Blanco y negro, sin distracciones. Tienda general.",
+      "rubros": [
+        "tienda"
+      ],
+      "css": "assets/css/themes/minimal.css",
+      "googleFonts": "family=Inter:wght@400;500;600;700",
+      "preview": {
+        "bg": "#ffffff",
+        "surface": "#ffffff",
+        "text": "#111111",
+        "accent": "#111111",
+        "accentText": "#ffffff",
+        "headingFont": "Inter",
+        "bodyFont": "Inter",
+        "radius": "6px"
+      }
+    },
+    {
+      "id": "boutique",
+      "name": "Boutique",
+      "description": "Fotos altas y títulos centrados estilo moda. Ropa y accesorios.",
+      "rubros": [
+        "tienda"
+      ],
+      "css": "assets/css/themes/boutique.css",
+      "googleFonts": "family=Bodoni+Moda:ital,wght@0,500;1,500&family=Jost:wght@400;500;600",
+      "preview": {
+        "bg": "#faf9f7",
+        "surface": "#faf9f7",
+        "text": "#141414",
+        "accent": "#141414",
+        "accentText": "#faf9f7",
+        "headingFont": "Bodoni Moda",
+        "bodyFont": "Jost",
+        "radius": "0px"
+      }
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial",
+      "description": "Aire de revista: serif grande, filetes y acento rojo.",
+      "rubros": [
+        "tienda",
+        "deco"
+      ],
+      "css": "assets/css/themes/editorial.css",
+      "googleFonts": "family=Playfair+Display:wght@600;700&family=Libre+Franklin:wght@400;500;700",
+      "preview": {
+        "bg": "#f6f3ec",
+        "surface": "#fbf9f4",
+        "text": "#161412",
+        "accent": "#b3122e",
+        "accentText": "#ffffff",
+        "headingFont": "Playfair Display",
+        "bodyFont": "Libre Franklin",
+        "radius": "0px"
+      }
+    },
+    {
+      "id": "pastel",
+      "name": "Pastel",
+      "description": "Rosa y lavanda, bordes redondeados. Regalería, bazar, cosmética.",
+      "rubros": [
+        "tienda"
+      ],
+      "css": "assets/css/themes/pastel.css",
+      "googleFonts": "family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700",
+      "preview": {
+        "bg": "#fdf6f9",
+        "surface": "#ffffff",
+        "text": "#3a2c3f",
+        "accent": "#b8436d",
+        "accentText": "#ffffff",
+        "headingFont": "Quicksand",
+        "bodyFont": "Nunito",
+        "radius": "24px"
+      }
+    },
+    {
+      "id": "tech",
+      "name": "Tech",
+      "description": "Moderno y nítido, índigo con degradé. Electrónica y gadgets.",
+      "rubros": [
+        "tienda"
+      ],
+      "css": "assets/css/themes/tech.css",
+      "googleFonts": "family=Sora:wght@500;600;700&family=Inter:wght@400;500;600",
+      "preview": {
+        "bg": "#f5f7ff",
+        "surface": "#ffffff",
+        "text": "#0b1020",
+        "accent": "#4f46e5",
+        "accentText": "#ffffff",
+        "headingFont": "Sora",
+        "bodyFont": "Inter",
+        "radius": "16px"
+      }
+    },
+    {
+      "id": "noir",
+      "name": "Noir",
+      "description": "Oscuro elegante y contrastado. Productos o propiedades premium.",
+      "rubros": [
+        "tienda",
+        "inmobiliaria",
+        "deco"
+      ],
+      "css": "assets/css/themes/noir.css",
+      "googleFonts": "family=DM+Serif+Display&family=DM+Sans:wght@400;500;700",
+      "preview": {
+        "bg": "#0e0e10",
+        "surface": "#17171a",
+        "text": "#f4f4f5",
+        "accent": "#f4f4f5",
+        "accentText": "#0e0e10",
+        "headingFont": "DM Serif Display",
+        "bodyFont": "DM Sans",
+        "radius": "14px"
+      }
+    },
+    {
+      "id": "inmo-clasica",
+      "name": "Inmobiliaria Clásica",
+      "description": "Azul marino y dorado: confianza y trayectoria. Fotos apaisadas.",
+      "rubros": [
+        "inmobiliaria"
+      ],
+      "css": "assets/css/themes/inmo-clasica.css",
+      "googleFonts": "family=Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;600;700",
+      "preview": {
+        "bg": "#f4f5f7",
+        "surface": "#ffffff",
+        "text": "#13213a",
+        "accent": "#1f3a5f",
+        "accentText": "#ffffff",
+        "headingFont": "Libre Baskerville",
+        "bodyFont": "Source Sans 3",
+        "radius": "6px"
+      }
+    },
+    {
+      "id": "inmo-moderna",
+      "name": "Inmobiliaria Moderna",
+      "description": "Blanco limpio con verde azulado y fotos panorámicas.",
+      "rubros": [
+        "inmobiliaria"
+      ],
+      "css": "assets/css/themes/inmo-moderna.css",
+      "googleFonts": "family=Plus+Jakarta+Sans:wght@400;500;600;700",
+      "preview": {
+        "bg": "#f4f8f8",
+        "surface": "#ffffff",
+        "text": "#10201f",
+        "accent": "#0f766e",
+        "accentText": "#ffffff",
+        "headingFont": "Plus Jakarta Sans",
+        "bodyFont": "Plus Jakarta Sans",
+        "radius": "16px"
+      }
+    }
+  ]
+}

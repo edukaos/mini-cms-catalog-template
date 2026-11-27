@@ -1,0 +1,29 @@
+/* Tech: moderno y nítido, índigo con degradé. Electrónica, gadgets, servicios. */
+body[data-theme="tech"] {
+  --bg-page: #f5f7ff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef1fd;
+  --text-primary: #0b1020;
+  --text-secondary: #5a6380;
+  --accent: #4f46e5;
+  --accent-contrast: #ffffff;
+  --border-color: #e2e6f5;
+  --radius-card: 16px;
+  --radius-btn: 10px;
+  --pill-radius: 10px;
+  --shadow-card: 0 1px 2px rgba(11, 16, 32, 0.04), 0 8px 24px rgba(79, 70, 229, 0.06);
+  --font-heading: 'Sora', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --heading-weight: 600;
+  --heading-spacing: -0.03em;
+  --header-bg: rgba(255, 255, 255, 0.78);
+  --card-aspect: 4 / 3;
+  --grid-min: 260px;
+}
+body[data-theme="tech"] .site-header { backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); }
+body[data-theme="tech"] .hero h1 {
+  background: linear-gradient(90deg, #4f46e5, #06b6d4); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+body[data-theme="tech"] .btn-primary,
+body[data-theme="tech"] .cart-trigger { background: linear-gradient(135deg, #4f46e5, #6366f1 60%, #06b6d4); }
+body[data-theme="tech"] .product-card:hover { border-color: #c7c9f7; }

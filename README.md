@@ -19,5 +19,22 @@ Plantilla base estática y escalable para lanzar sitios con catálogo, archivos 
 3. `drive-helper.js` convierte automáticamente las imágenes para mostrarlas y los archivos adjuntos para descarga directa.
 
 ## 4. Escalabilidad futura
-- **Más plantillas:** agregá nuevos archivos `assets/css/theme-<nombre>.css` y habilitalos en `data/config.json` y el selector de `admin.html`.
+- **Más plantillas:** ver la sección 5.
 - **Pagos online o base de datos:** extendé `assets/js/payment-adapter.js` para sumar pasarelas o conectar un worker / base de datos cuando el cliente lo requiera.
+
+## 5. Plantillas visuales (temas)
+Hay **14 temas** registrados en `data/themes.json`, que es la única lista de temas: la tienda y el panel Admin leen todo de ahí.
+
+| Rubro | Temas |
+|---|---|
+| Decoración profesional | Deco Cálido, Estudio, Nórdico, Orgánico, Lujo, Editorial, Noir |
+| Tienda | Catálogo General, Minimal, Boutique, Pastel, Tech, Nórdico, Orgánico, Editorial, Lujo, Noir |
+| Inmobiliaria | Inmobiliaria Clásica, Inmobiliaria Moderna, Estudio, Lujo, Noir |
+
+- **Elegir tema:** en `admin.html` → sección 2, tocá una tarjeta y guardá la configuración. Se guarda como `"theme"` en `data/config.json`.
+- **Vista previa sin publicar:** abrí `index.html?theme=<id>` (por ejemplo `?theme=inmo-moderna`). El botón "Vista previa ↗" de cada tarjeta hace eso.
+- **Cómo carga:** `store.js` inyecta solo el CSS y las Google Fonts del tema activo, así el sitio no descarga los 14.
+
+### Agregar un tema nuevo
+1. Creá `assets/css/themes/<id>.css` con un bloque `body[data-theme="<id>"] { ... }`. Las variables disponibles (colores, radios, tipografías, `--card-aspect`, `--hero-align`, `--grid-min`, `--price-color`, etc.) están al principio de `assets/css/core.css`. Abajo podés sumar reglas propias del tema.
+2. Agregá una entrada en `data/themes.json` con `id`, `name`, `description`, `rubros`, `css`, `googleFonts` (el parámetro `family=...` de Google Fonts, o `null`) y `preview` (colores y fuentes para la tarjeta del Admin).

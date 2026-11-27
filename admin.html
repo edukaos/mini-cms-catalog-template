@@ -64,6 +64,34 @@
     .badge.off { background: #fee2e2; color: #991b1b; }
     .att-item { border: 1px dashed var(--border); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 1fr 2fr 90px auto; gap: 8px; align-items: center; }
     @media (max-width: 720px) { .att-item { grid-template-columns: 1fr; } }
+
+    /* Galería de temas */
+    .theme-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .theme-head h3 { font-size: 1rem; }
+    .theme-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .theme-filter { background: #eef1f5; color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; }
+    .theme-filter.active { background: var(--text); color: #fff; }
+    .theme-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .theme-card {
+      border: 2px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff;
+      display: flex; flex-direction: column; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .theme-card:hover { border-color: #b9c3d0; }
+    .theme-card.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.18); }
+    .theme-mock { padding: 14px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; min-height: 132px; border: none; text-align: left; width: 100%; border-radius: 0; }
+    .theme-mock-card { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .theme-mock-title { font-size: 1.15rem; line-height: 1.15; }
+    .theme-mock-text { font-size: 0.75rem; opacity: 0.75; }
+    .theme-mock-row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+    .theme-mock-btn { font-size: 0.7rem; font-weight: 600; padding: 4px 10px; }
+    .theme-info { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); flex: 1; }
+    .theme-info strong { font-size: 0.95rem; }
+    .theme-info p { font-size: 0.8rem; color: var(--muted); flex: 1; }
+    .theme-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .theme-actions { display: flex; gap: 6px; margin-top: 4px; }
+    .theme-actions button, .theme-actions a { font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+    .theme-actions a { background: #eef1f5; color: var(--text); text-decoration: none; font-weight: 600; }
+    .theme-current { font-size: 0.85rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -118,13 +146,6 @@
           <input type="text" id="cfgSiteName" />
         </label>
         <label>
-          Plantilla visual activa
-          <select id="cfgTheme">
-            <option value="deco">Decoración (theme-deco)</option>
-            <option value="default">Catálogo General (theme-default)</option>
-          </select>
-        </label>
-        <label>
           WhatsApp (código país + número, sin + ni espacios)
           <input type="text" id="cfgWhatsapp" placeholder="5491112345678" />
         </label>
@@ -143,6 +164,16 @@
           <input type="text" id="cfgInstagram" placeholder="@tienda.ejemplo" />
         </label>
       </div>
+      <div class="theme-head">
+        <div>
+          <h3>Plantilla visual</h3>
+          <p class="theme-current">Seleccionada: <strong id="themeCurrentName">—</strong></p>
+        </div>
+        <div class="theme-filters" id="themeFilters"></div>
+      </div>
+      <input type="hidden" id="cfgTheme" />
+      <div class="theme-gallery" id="themeGallery" aria-label="Plantillas disponibles"></div>
+
       <label>
         Texto principal / bajada de portada
         <input type="text" id="cfgTagline" />
