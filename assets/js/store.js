@@ -84,12 +84,14 @@
 
   function getFilteredProducts() {
     const q = state.searchQuery.trim().toLowerCase();
-    return getActiveProducts().filter((p) => {
+    const filtered = getActiveProducts().filter((p) => {
       const matchCat = state.selectedCategory === "Todos" || p.category === state.selectedCategory;
       const haystack = `${p.title || ""} ${p.shortDescription || ""} ${p.category || ""}`.toLowerCase();
       const matchSearch = !q || haystack.includes(q);
       return matchCat && matchSearch;
     });
+    // Destacados primero, respetando el orden original dentro de cada grupo (sort estable).
+    return filtered.sort((a, b) => Number(b.featured === true) - Number(a.featured === true));
   }
 
   function renderProducts() {
@@ -112,7 +114,7 @@
         const hasAttachments = Array.isArray(product.attachments) && product.attachments.some((a) => a && a.driveUrl);
 
         return `
-          <article class="product-card">
+          <article class="product-card${product.featured ? " is-featured" : ""}">
             <div class="product-media" data-open-modal="${escapeAttr(product.id)}">
               <img
                 src="${escapeAttr(imgUrl)}"
@@ -120,6 +122,7 @@
                 loading="lazy"
                 onerror="window.DriveHelper && window.DriveHelper.handleImageError(this)"
               />
+              ${product.featured ? `<span class="badge-featured">Destacado</span>` : ""}
               ${hasAttachments ? `<span class="badge-attachment">Incluye archivo</span>` : ""}
             </div>
             <div class="product-body">
@@ -213,6 +216,11 @@
     modal.setAttribute("aria-hidden", "false");
   }
 
+  function isProductModalOpen() {
+    const modal = document.getElementById("productModal");
+    return Boolean(modal && modal.classList.contains("open"));
+  }
+
   function closeProductModal() {
     const modal = document.getElementById("productModal");
     if (modal) {
@@ -241,6 +249,10 @@
         if (e.target === productModal) closeProductModal();
       });
     }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isProductModalOpen()) closeProductModal();
+    });
+
     if (modalAddBtn) {
       modalAddBtn.addEventListener("click", () => {
         if (state.activeModalProduct && window.CartManager) {
@@ -266,6 +278,12 @@
 
   async function init() {
     bindEvents();
+
+    // El carrito funciona aunque falle la carga del catálogo.
+    if (window.CartManager) {
+      window.CartManager.init({});
+    }
+
     try {
       const [configData, productsData] = await Promise.all([
         loadJson("data/config.json"),
@@ -280,7 +298,8 @@
       renderProducts();
 
       if (window.CartManager) {
-        window.CartManager.init(state.config);
+        window.CartManager.setConfig(state.config);
+        window.CartManager.syncWithCatalog(state.products);
       }
     } catch (err) {
       const grid = document.getElementById("productGrid");

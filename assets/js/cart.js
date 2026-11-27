@@ -6,6 +6,8 @@ window.CartManager = (() => {
   let items = [];
   let siteConfig = {};
   let onChangeCallback = null;
+  let syncNotice = "";
+  let initialized = false;
 
   function loadFromStorage() {
     try {
@@ -101,12 +103,16 @@ window.CartManager = (() => {
     if (totalEl) totalEl.textContent = fmt(getTotalAmount(), siteConfig);
     if (!container) return;
 
+    const noticeHtml = syncNotice
+      ? `<p class="cart-notice" role="status">${escapeHtml(syncNotice)}</p>`
+      : "";
+
     if (items.length === 0) {
-      container.innerHTML = `<p style="color: var(--text-secondary); text-align: center; padding: 32px 12px;">Tu carrito está vacío.</p>`;
+      container.innerHTML = `${noticeHtml}<p style="color: var(--text-secondary); text-align: center; padding: 32px 12px;">Tu carrito está vacío.</p>`;
       return;
     }
 
-    container.innerHTML = items
+    container.innerHTML = noticeHtml + items
       .map((item) => {
         const subtotal = (Number(item.qty) || 1) * (Number(item.price) || 0);
         return `
@@ -158,11 +164,63 @@ window.CartManager = (() => {
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
 
+  /**
+   * Actualiza los ítems guardados con los datos vigentes del catálogo:
+   * precios, títulos, descripciones e imágenes. Quita productos eliminados u ocultos.
+   */
+  function syncWithCatalog(products) {
+    if (!Array.isArray(products)) return;
+    const byId = new Map(products.filter((p) => p && p.id).map((p) => [p.id, p]));
+
+    const removed = [];
+    let priceChanged = false;
+
+    items = items.filter((item) => {
+      const prod = byId.get(item.id);
+      if (!prod || prod.active === false) {
+        removed.push(item.title);
+        return false;
+      }
+      const newPrice = Number(prod.price) || 0;
+      if (newPrice !== Number(item.price)) priceChanged = true;
+
+      item.title = prod.title;
+      item.price = newPrice;
+      item.shortDescription = prod.shortDescription || "";
+      item.fullDescription = prod.fullDescription || "";
+      item.imageSrc = window.DriveHelper ? window.DriveHelper.getImageUrl(prod.imageDrive) : "";
+      return true;
+    });
+
+    const notes = [];
+    if (removed.length) {
+      notes.push(`Quitamos del carrito productos que ya no están disponibles: ${removed.join(", ")}.`);
+    }
+    if (priceChanged) {
+      notes.push("Algunos precios se actualizaron según el catálogo vigente.");
+    }
+    syncNotice = notes.join(" ");
+    notify();
+  }
+
+  function setConfig(config) {
+    siteConfig = config || {};
+    renderDrawer();
+  }
+
+  function isDrawerOpen() {
+    const backdrop = document.getElementById("cartDrawerBackdrop");
+    return Boolean(backdrop && backdrop.classList.contains("open"));
+  }
+
   function init(config, onChange) {
     siteConfig = config || {};
     onChangeCallback = onChange || null;
     loadFromStorage();
     renderDrawer();
+
+    if (initialized) return;
+    initialized = true;
 
     const openBtn = document.getElementById("openCartBtn");
     const closeBtn = document.getElementById("closeCartBtn");
@@ -177,18 +235,29 @@ window.CartManager = (() => {
       });
     }
     if (sendBtn) {
-      sendBtn.addEventListener("click", () => {
+      sendBtn.addEventListener("click", async () => {
         if (!window.PaymentAdapter) return;
-        const result = window.PaymentAdapter.processCheckout(items, siteConfig);
-        if (!result.ok && result.error) {
-          alert(result.error);
+        try {
+          const result = await window.PaymentAdapter.processCheckout(items, siteConfig);
+          if (result && !result.ok && result.error) {
+            alert(result.error);
+          }
+        } catch (err) {
+          alert(`No se pudo enviar el pedido: ${err.message}`);
         }
       });
     }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isDrawerOpen()) closeDrawer();
+    });
   }
 
   return {
     init,
+    setConfig,
+    syncWithCatalog,
+    isDrawerOpen,
     addItem,
     updateQty,
     removeItem,

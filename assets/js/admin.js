@@ -196,6 +196,7 @@
     document.getElementById("prodFullDesc").value = "";
     document.getElementById("prodImageDrive").value = "";
     document.getElementById("prodActive").checked = true;
+    document.getElementById("prodFeatured").checked = false;
     document.getElementById("attachmentsList").innerHTML = "";
   }
 
@@ -209,6 +210,7 @@
     document.getElementById("prodFullDesc").value = prod.fullDescription || "";
     document.getElementById("prodImageDrive").value = prod.imageDrive || "";
     document.getElementById("prodActive").checked = prod.active !== false;
+    document.getElementById("prodFeatured").checked = prod.featured === true;
 
     const attContainer = document.getElementById("attachmentsList");
     attContainer.innerHTML = "";
@@ -236,6 +238,7 @@
               <strong>${escapeHtml(p.title)}</strong>
               <span class="badge">${escapeHtml(p.category || "Sin categoría")}</span>
               <span class="badge ${isActive ? "" : "off"}">${isActive ? "Activo" : "Oculto"}</span>
+              ${p.featured ? `<span class="badge">Destacado</span>` : ""}
               ${attCount ? `<span class="badge">${attCount} archivo(s)</span>` : ""}
               <div style="font-size: 0.88rem; color: var(--muted); margin-top: 4px;">
                 Precio: ${escapeHtml(String(p.price ?? 0))} · ID: ${escapeHtml(p.id)}
@@ -288,7 +291,8 @@
       fullDescription: document.getElementById("prodFullDesc").value.trim(),
       imageDrive: document.getElementById("prodImageDrive").value.trim(),
       attachments: readAttachmentRows(),
-      active: document.getElementById("prodActive").checked
+      active: document.getElementById("prodActive").checked,
+      featured: document.getElementById("prodFeatured").checked
     };
 
     const idx = state.products.findIndex((p) => p.id === id);
